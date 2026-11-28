@@ -10,7 +10,17 @@ class Order(Base):
     __tablename__ = "orders"
 
     id = Column(Integer, primary_key=True, index=True)
-    
+
+    # Link order to a registered user
+    # Nullable to preserve existing guest orders
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+
+    # Legacy customer identifier (preserved for existing orders)
     customer_key = Column(String(36), nullable=True, index=True)
 
     customer_name = Column(String(150), nullable=False)
@@ -21,7 +31,7 @@ class Order(Base):
     payment_method = Column(String(50), nullable=False)
 
     promo_code = Column(String(50), nullable=True)
-    
+
     discount_amount = Column(Float, nullable=False, default=0.0)
 
     total_amount = Column(Float, nullable=False)
@@ -38,6 +48,10 @@ class Order(Base):
         nullable=False
     )
 
+    # Relationship with User
+    user = relationship("User")
+
+    # Relationship with Order Items
     items = relationship(
         "OrderItem",
         back_populates="order",
