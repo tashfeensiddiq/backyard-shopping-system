@@ -15,7 +15,7 @@ import {
 import type { Shop, FoodItem } from "./types/shop";
 import ProfilePage from "./pages/ProfilePage";
 import AuthPage from "./pages/AuthPage";
-import { isAuthenticated, getUser } from "./services/authService";
+import { isAuthenticated, getUser, logout } from "./services/authService";
 import "./App.css";
 
 interface Addon {
@@ -342,6 +342,22 @@ const toggleFavorite = (shopId: number) => {
     <span className="header-button-icon">👤</span>
     <span>{currentUser?.name?.split(" ")[0] || (isAuthenticated() ? "My Profile" : "Login")}</span>
   </button>
+
+  {isAuthenticated() && (
+    <button
+      className="top-logout-button"
+      onClick={() => {
+        logout();
+        setCurrentUser(null);
+        setProfileOpen(false);
+        setAuthOpen(false);
+      }}
+    >
+      <span className="header-button-icon">🚪</span>
+      <span>Logout</span>
+    </button>
+  )}
+
 
   <button
     className="top-orders-button"

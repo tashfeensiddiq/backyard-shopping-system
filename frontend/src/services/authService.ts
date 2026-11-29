@@ -1,4 +1,3 @@
-
 const API_URL = "http://127.0.0.1:8000";
 
 export interface User {
@@ -25,6 +24,7 @@ export interface LoginData {
   password: string;
 }
 
+
 // Register user
 export async function register(data: RegisterData) {
   const response = await fetch(`${API_URL}/auth/register`, {
@@ -43,6 +43,7 @@ export async function register(data: RegisterData) {
 
   return result;
 }
+
 
 // Verify email
 export async function verifyEmail(email: string, code: string) {
@@ -65,6 +66,7 @@ export async function verifyEmail(email: string, code: string) {
 
   return result;
 }
+
 
 // Login
 export async function login(data: LoginData): Promise<LoginResponse> {
@@ -89,10 +91,12 @@ export async function login(data: LoginData): Promise<LoginResponse> {
   return result;
 }
 
+
 // Get saved token
 export function getToken(): string | null {
   return localStorage.getItem("access_token");
 }
+
 
 // Get saved user
 export function getUser(): User | null {
@@ -109,10 +113,12 @@ export function getUser(): User | null {
   }
 }
 
+
 // Check authentication status
 export function isAuthenticated(): boolean {
   return !!getToken();
 }
+
 
 // Logout
 export function logout(): void {

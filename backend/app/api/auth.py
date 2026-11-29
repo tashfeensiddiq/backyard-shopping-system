@@ -1,3 +1,4 @@
+
 import secrets
 from datetime import datetime, timedelta
 
@@ -17,6 +18,7 @@ from app.core.security import (
     verify_password,
     create_access_token,
 )
+from app.services.email_service import send_verification_email
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -68,20 +70,36 @@ def register(
         verification_expires_at=datetime.utcnow() + timedelta(minutes=10),
     )
 
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+    # Send verification email
+    try:
+        send_verification_email(
+            to_email=email,
+            verification_code=verification_code
+        )
+    except Exception as e:
+        print(f"Email sending failed: {e}")
 
-    # Development verification
-    # The code is printed in the backend terminal instead of sending an email.
-    print("\n" + "=" * 50)
-    print("BACKYARD SHOPPING EMAIL VERIFICATION")
-    print(f"Email: {email}")
-    print(f"Verification Code: {verification_code}")
-    print("=" * 50 + "\n")
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to send verification email. Please try again later."
+        )
+
+    # Save user after successful email delivery
+    db.add(user)
+
+    try:
+        db.commit()
+        db.refresh(user)
+    except Exception:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to complete registration. Please try again."
+        )
 
     return {
-        "message": "Registration successful. Check the backend terminal for your verification code.",
+        "message": "Registration successful. Please check your email for the verification code.",
         "email": email
     }
 
@@ -112,7 +130,7 @@ def verify_email(
     if user.is_verified:
         return {
             "message": "Email is already verified."
-    }
+        }
 
     # Check whether a verification code exists
     if not user.verification_code:
