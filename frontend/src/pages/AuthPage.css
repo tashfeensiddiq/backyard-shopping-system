@@ -255,3 +255,22 @@
     font-size: 22px;
   }
 }
+.auth-forgot-password {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  margin-bottom: 15px;
+}
+
+.auth-forgot-password button {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.auth-forgot-password button:hover {
+  text-decoration: underline;
+}

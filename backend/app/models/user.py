@@ -19,6 +19,8 @@ class User(Base):
     is_verified = Column(Boolean, default=False, nullable=False)
     verification_code = Column(String(10), nullable=True)
     verification_expires_at = Column(DateTime, nullable=True)
+    reset_password_code = Column(String(10), nullable=True)
+    reset_password_expires_at = Column(DateTime, nullable=True)
 
     # User profile
     phone_number = Column(String(20), nullable=True)
