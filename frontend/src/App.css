@@ -753,6 +753,26 @@ button {
   font-weight: 750;
 
 }
+.food-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-direct {
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: #237a45;
+  color: white;
+  font-size: 9px;
+  font-weight: 750;
+  transition: background 0.2s ease;
+}
+
+.add-direct:hover {
+  background: #185c33;
+}
 
 
 

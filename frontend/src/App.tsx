@@ -519,12 +519,21 @@ const toggleFavorite = (shopId: number) => {
                             <strong>
                               ${Number(item.price).toFixed(2)}
                             </strong>
+                           <div className="food-card-actions">
                             <button
-                              className="add-item"
-                              onClick={() => openCustomization(item)}
-                            >
-                              + Customize
-                            </button>
+                              className="add-direct"
+                              onClick={() => addToCart(item, restaurant.name)}
+                           >
+                             + Add to Cart
+                         </button>
+
+                          <button
+                             className="add-item"
+                             onClick={() => openCustomization(item)}
+                          >
+                           + Customize
+                       </button>
+                      </div>
                           </div>
                         </div>
                       </article>
