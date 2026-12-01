@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { login, register, verifyEmail } from "../services/authService";
+import {
+  login,
+  register,
+  verifyEmail,
+  forgotPassword,
+  resetPassword,
+} from "../services/authService";
+
 import "./AuthPage.css";
 
 interface AuthPageProps {
@@ -7,7 +14,12 @@ interface AuthPageProps {
   onLoginSuccess: () => void;
 }
 
-type AuthMode = "login" | "register" | "verify";
+type AuthMode =
+  | "login"
+  | "register"
+  | "verify"
+  | "forgot-password"
+  | "reset-password";
 
 export default function AuthPage({ onBack, onLoginSuccess }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>("login");
@@ -17,6 +29,9 @@ export default function AuthPage({ onBack, onLoginSuccess }: AuthPageProps) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -87,7 +102,56 @@ export default function AuthPage({ onBack, onLoginSuccess }: AuthPageProps) {
       setLoading(false);
     }
   };
+const handleForgotPassword = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
+  setLoading(true);
 
+  try {
+    await forgotPassword(email);
+    setSuccess("If your verified account exists, a reset code has been sent to your email.");
+    setMode("reset-password");
+  } catch (err) {
+    setError(err instanceof Error ? err.message : "Unable to request password reset.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+const handleResetPassword = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setError("");
+  setSuccess("");
+
+  if (newPassword.length < 8) {
+    setError("New password must be at least 8 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmNewPassword) {
+    setError("Passwords do not match.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    await resetPassword(email, resetCode, newPassword);
+
+    setSuccess("Password reset successfully. You can now log in.");
+    setResetCode("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setPassword("");
+    setMode("login");
+  } catch (err) {
+    setError(err instanceof Error ? err.message : "Password reset failed.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className="auth-page">
       <div className="auth-container">
@@ -165,7 +229,18 @@ export default function AuthPage({ onBack, onLoginSuccess }: AuthPageProps) {
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
-
+              <div className="auth-forgot-password">
+                 <button
+                   type="button"
+                   onClick={() => {
+                     setMode("forgot-password");
+                     setError("");
+                     setSuccess("");
+                 }}
+               >
+                 Forgot Password?
+                </button>
+             </div>
               <button type="submit" className="auth-submit-button" disabled={loading}>
                 {loading ? "Logging in..." : "Login"}
               </button>
@@ -288,6 +363,81 @@ export default function AuthPage({ onBack, onLoginSuccess }: AuthPageProps) {
               </button>
             </form>
           )}
+
+          {mode === "forgot-password" && (
+  <form className="auth-form" onSubmit={handleForgotPassword}>
+    <h2>Forgot Password?</h2>
+    <p>Enter your registered email address to receive a reset code.</p>
+
+    <input
+      type="email"
+      placeholder="Email Address"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      required
+    />
+
+    <button
+      type="submit"
+      className="auth-submit-button"
+      disabled={loading}
+    >
+      {loading ? "Sending..." : "Send Reset Code"}
+    </button>
+
+    <button
+      type="button"
+      className="auth-secondary-button"
+      onClick={() => {
+        setMode("login");
+        setError("");
+        setSuccess("");
+      }}
+    >
+      Back to Login
+    </button>
+  </form>
+)}
+{/*  jkr*/}
+{mode === "reset-password" && (
+  <form className="auth-form" onSubmit={handleResetPassword}>
+    <h2>Reset Password</h2>
+    <p>Enter the 6-digit code sent to your email and create a new password.</p>
+
+    <input
+      type="text"
+      placeholder="6-digit Reset Code"
+      value={resetCode}
+      onChange={(e) => setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+      maxLength={6}
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="New Password"
+      value={newPassword}
+      onChange={(e) => setNewPassword(e.target.value)}
+      required
+    />
+
+    <input
+      type="password"
+      placeholder="Confirm New Password"
+      value={confirmNewPassword}
+      onChange={(e) => setConfirmNewPassword(e.target.value)}
+      required
+    />
+
+    <button
+      type="submit"
+      className="auth-submit-button"
+      disabled={loading}
+    >
+      {loading ? "Resetting..." : "Reset Password"}
+    </button>
+  </form>
+)}
         </div>
 
         <p className="auth-footer">
