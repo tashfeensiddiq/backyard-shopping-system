@@ -1,4 +1,5 @@
 
+import { getToken } from "./authService";
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 // Data sent to the backend when placing an order
@@ -52,26 +53,37 @@ export interface OrderResponse {
 }
 
 // Save a new order
+
 export async function createOrder(
   orderData: OrderCreatePayload
 ): Promise<OrderResponse> {
+  const token = getToken();
+
+  if (!token) {
+    throw new Error("Please log in before placing an order.");
+  }
+
   const response = await fetch(`${API_BASE_URL}/api/orders`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(orderData),
   });
 
+  const result = await response.json();
+
   if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || "Unable to place order");
+    throw new Error(result.detail || "Unable to place order");
   }
 
-  return response.json();
+  return result;
 }
 
+
 // Retrieve previous and current orders
+
 export async function fetchOrders(
   customerKey: string
 ): Promise<OrderResponse[]> {

@@ -73,8 +73,8 @@ def register(
     # Send verification email
     try:
         send_verification_email(
-            to_email=email,
-            verification_code=verification_code
+             to_email=email,
+             code=verification_code
         )
     except Exception as e:
         print(f"Email sending failed: {e}")

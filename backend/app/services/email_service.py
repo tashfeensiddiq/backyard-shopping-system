@@ -1,40 +1,28 @@
-import os
-import smtplib
 
-from email.message import EmailMessage
+import os
+import resend
 
 
 def send_verification_email(to_email: str, code: str):
-    smtp_host = os.getenv("SMTP_HOST")
-    smtp_port = int(os.getenv("SMTP_PORT", "587"))
-    smtp_user = os.getenv("SMTP_USER")
-    smtp_password = os.getenv("SMTP_PASSWORD")
-    sender_email = os.getenv("SMTP_FROM", smtp_user)
+    api_key = os.getenv("RESEND_API_KEY")
+    sender_email = os.getenv("EMAIL_FROM", "onboarding@resend.dev")
 
-    if not all([smtp_host, smtp_user, smtp_password, sender_email]):
-        raise RuntimeError("SMTP configuration is incomplete.")
+    if not api_key:
+        raise RuntimeError("RESEND_API_KEY is missing.")
 
-    message = EmailMessage()
+    resend.api_key = api_key
 
-    message["Subject"] = "Backyard Shopping | Email Verification"
-    message["From"] = sender_email
-    message["To"] = to_email
+    params = {
+        "from": sender_email,
+        "to": [to_email],
+        "subject": "Backyard Shopping | Email Verification",
+        "html": f"""
+            <h2>Welcome to Backyard Shopping!</h2>
+            <p>Your email verification code is:</p>
+            <h1>{code}</h1>
+            <p>This code expires in 10 minutes.</p>
+            <p>If you did not create an account, please ignore this email.</p>
+        """
+    }
 
-    message.set_content(
-        f"""
-Welcome to Backyard Shopping!
-
-Your email verification code is:
-
-{code}
-
-This code expires in 10 minutes.
-
-If you did not create an account, please ignore this email.
-"""
-    )
-
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
-        server.starttls()
-        server.login(smtp_user, smtp_password)
-        server.send_message(message)
+    return resend.Emails.send(params)
