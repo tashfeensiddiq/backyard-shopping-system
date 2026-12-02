@@ -322,8 +322,7 @@ const toggleFavorite = (shopId: number) => {
             🛍 Backyard <span>Shopping</span>
           </h1>
           <p>
-  Your neighbourhood, your marketplace |
-  ♡ Favourites: {favoriteShopIds.length}
+  Your neighbourhood, your marketplace
 </p>
         </div>
 {/* jkr */}
