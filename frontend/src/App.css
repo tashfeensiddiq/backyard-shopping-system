@@ -1784,3 +1784,127 @@ button {
   .header-actions { gap: 6px; }
   .header-actions button { padding: 8px 10px; font-size: 12px; gap: 5px; }
 }
+
+/* ORDER SUCCESS CONFIRMATION MODAL */
+
+.order-success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.order-success-card {
+  width: 100%;
+  max-width: 540px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 36px 34px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+  text-align: center;
+  animation: orderSuccessAppear 0.3s ease;
+}
+
+.order-success-icon {
+  width: 74px;
+  height: 74px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 48px;
+  font-weight: 700;
+}
+
+.order-success-card h2 {
+  margin: 0 0 14px;
+  color: #243b70;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.order-success-message {
+  margin: 0 0 26px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.order-success-details {
+  padding: 20px;
+  border-radius: 15px;
+  background: #eaf4fc;
+  text-align: left;
+}
+
+.order-success-details p {
+  margin: 0 0 15px;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.order-success-details p:last-child {
+  margin-bottom: 0;
+}
+
+.order-success-total {
+  padding-top: 15px;
+  border-top: 1px solid #cbd5e1;
+  color: #2563eb !important;
+  font-size: 18px !important;
+}
+
+.order-success-button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  border: none;
+  border-radius: 11px;
+  background: #f28c18;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.order-success-button:hover {
+  background: #e9780b;
+}
+
+@keyframes orderSuccessAppear {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .order-success-card {
+    padding: 28px 20px;
+  }
+
+  .order-success-card h2 {
+    font-size: 21px;
+  }
+
+  .order-success-details {
+    padding: 16px;
+  }
+}
